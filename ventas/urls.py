@@ -1,20 +1,13 @@
+
 # ventas/urls.py
-"""URLs de la app ventas — W01 (mínimo funcional)."""
 from django.urls import path
-from django.http import HttpResponse
+from . import views
 
 app_name = 'ventas'
 
-
-def bienvenida_ventas(request):
-    """Vista temporal de bienvenida para la app ventas."""
-    return HttpResponse(
-        "<h2>📦 Módulo Ventas</h2>"
-        "<p>En construcción — Espiral 2 (W04)</p>",
-        content_type='text/html; charset=utf-8'
-    )
-
-
 urlpatterns = [
-    path('', bienvenida_ventas, name='inicio'),
+    path('',                        views.VentaListView.as_view(),  name='lista'),
+    path('<int:venta_id>/',         views.VentaDetailView.as_view(),name='detalle'),
+    path('nueva/',                  views.crear_venta,              name='crear'),
+    path('<int:venta_id>/eliminar/',views.VentaDeleteView.as_view(),name='eliminar'),
 ]

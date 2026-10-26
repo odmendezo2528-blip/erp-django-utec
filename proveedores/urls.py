@@ -1,20 +1,13 @@
 # proveedores/urls.py
-"""URLs de la app proveedores — W01 (mínimo funcional)."""
 from django.urls import path
-from django.http import HttpResponse
+from . import views
 
 app_name = 'proveedores'
 
-
-def bienvenida_proveedores(request):
-    """Vista temporal de bienvenida para la app proveedores."""
-    return HttpResponse(
-        "<h2>📦 Módulo Proveedores</h2>"
-        "<p>En construcción — Espiral 2 (W04)</p>",
-        content_type='text/html; charset=utf-8'
-    )
-
-
 urlpatterns = [
-    path('', bienvenida_proveedores, name='inicio'),
+    path('',                            views.ProveedorListView.as_view(),   name='lista'),
+    path('<int:proveedor_id>/',         views.ProveedorDetailView.as_view(), name='detalle'),
+    path('nuevo/',                      views.ProveedorCreateView.as_view(), name='crear'),
+    path('<int:proveedor_id>/editar/',  views.ProveedorUpdateView.as_view(), name='editar'),
+    path('<int:proveedor_id>/eliminar/',views.ProveedorDeleteView.as_view(), name='eliminar'),
 ]
