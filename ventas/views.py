@@ -1,29 +1,32 @@
 # ventas/views.py
-"""Vistas de la app ventas — W07.
+"""Vistas de la app ventas.
 
-Lectura: VentaListView y VentaDetailView.
-Escritura (crear_venta): W08.
+Lectura: VentaListView y VentaDetailView (W07).
+Escritura: crear_venta (W08) y VentaDeleteView (W09).
+Generación de PDF: venta_pdf (W12 - xhtml2pdf).
 """
-# ventas/views.py — actualizar imports al inicio:
-from django.contrib.auth.decorators import (
-    login_required,
-    permission_required,
-)
-from django.views.generic import DetailView, ListView
 
-from .models import Venta
-# ventas/views.py — agregar imports al inicio:
+import io
+from datetime import date
+
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.views.generic import DeleteView, DetailView, ListView
 
-from .forms  import DetalleVentaForm, VentaForm
-from .models import DetalleVenta, Venta
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from xhtml2pdf import pisa
 
+from configuracion.models import ConfiguracionERP
+from .forms import DetalleVentaForm, VentaForm
+from .models import DetalleVenta, Venta
+
+
+# ── 1. Vistas de Lectura (Guía 07) ─────────────────────────────────────────
 
 class VentaListView(ListView):
     """Lista paginada de ventas en orden cronológico inverso."""
@@ -59,20 +62,12 @@ class VentaDetailView(DetailView):
         )
 
 
-# Eliminar la función crear_venta de W08 y reemplazar por:
+# ── 2. Vistas de Escritura (Guías 08 y 09) ──────────────────────────────────
 
 @login_required
 @permission_required('ventas.add_venta', raise_exception=True)
 def crear_venta(request):
-    """Crea un encabezado de venta con una línea de detalle.
-
-    Decoradores (se aplican de abajo hacia arriba):
-        @login_required            → verifica autenticación
-        @permission_required(...)  → verifica permiso add_venta
-
-    GET  → muestra los dos formularios vacíos.
-    POST → valida ambos, guarda si correctos, muestra errores si no.
-    """
+    """Crea un encabezado de venta con una línea de detalle."""
     venta_form   = VentaForm(request.POST or None)
     detalle_form = DetalleVentaForm(request.POST or None)
 
@@ -96,6 +91,8 @@ def crear_venta(request):
 
 
 class VentaDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    """Eliminación de una venta."""
+
     model               = Venta
     template_name       = 'ventas/eliminar.html'
     pk_url_kwarg        = 'venta_id'
@@ -108,3 +105,42 @@ class VentaDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
         response = super().form_valid(form)
         messages.success(self.request, f'Venta #{pk} eliminada.')
         return response
+
+
+# ── 3. Generación de PDF (Guía 12 - sin Docker) ─────────────────────────────
+
+@login_required
+def venta_pdf(request, venta_id: int) -> HttpResponse:
+    """Genera y descarga el comprobante en PDF de una venta usando xhtml2pdf."""
+    venta = get_object_or_404(
+        Venta.objects
+        .select_related('cliente')
+        .prefetch_related('detalles__producto__categoria'),
+        pk=venta_id
+    )
+
+    config = ConfiguracionERP.get_instance()
+    context = {
+        'venta': venta,
+        'config': config,
+        'hoy': date.today(),
+    }
+
+    # Renderizar la plantilla HTML a string
+    html_string = render_to_string(
+        'ventas/factura_pdf.html',
+        context,
+        request=request
+    )
+
+    # Convertir HTML a PDF en memoria
+    buffer = io.BytesIO()
+    pisa_status = pisa.CreatePDF(src=html_string, dest=buffer)
+
+    if pisa_status.err:
+        return HttpResponse('Error al generar el archivo PDF', status=500)
+
+    buffer.seek(0)
+    response = HttpResponse(buffer.read(), content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="factura_{venta.pk:05d}.pdf"'
+    return response

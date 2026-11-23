@@ -14,7 +14,7 @@ services:
       python manage.py migrate
     startCommand: >
       sh -c "python manage.py migrate &&
-             python manage.py createsuperuser --noiput || true &&
+             python manage.py createsuperuser --noinput || true &&
              gunicorn core.wsgi --workers 2 --timeout 120 --log-file -"
     healthCheckPath: /
     envVars:
@@ -22,12 +22,35 @@ services:
         value: core.settings_prod
       - key: SECRET_KEY
         generateValue: true        # Render genera una clave aleatoria segura
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
       - key: DATABASE_URL
         fromDatabase:
           name: erp-django-db
           property: connectionString
       - key: PYTHON_VERSION
         value: "3.11.9"
+      # W14-W15: Stripe
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # W16: Celery + Redis (Key Value)
+      - key: REDIS_URL
+        sync: false
+      - key: CELERY_EMBEDDED_WORKER
+        value: "1"
+      # W17: correo con SendGrid
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
 
 databases:
   - name: erp-django-db

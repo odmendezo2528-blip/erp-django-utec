@@ -28,27 +28,27 @@
 /* ── JAZZMIN: Override de colores con Fable 5 AzulERP ─────────────────── */
 
 /* Sidebar color navy */
-.main-sidebar, .sidebar { background-color: #0A2342 !important; }
+.main-sidebar, .sidebar { background-color: #854c74 !important; }
 
 /* Navbar color navy */
-.main-header.navbar { background-color: #0A2342 !important; }
+.main-header.navbar { background-color: #9c5b97 !important; }
 
 /* Brand / logo area */
-.brand-link { border-bottom: 1px solid #B8860B !important; }
-.brand-text  { color: #D4AF37 !important; font-weight: 700 !important; }
+.brand-link { border-bottom: 1px solid #a16888 !important; }
+.brand-text  { color: #2e1f2b !important; font-weight: 700 !important; }
 
 /* Sidebar links */
-.nav-sidebar .nav-link { color: rgba(255,255,255,.82) !important; }
+.nav-sidebar .nav-link { color: rgba(151, 104, 147, 0.82) !important; }
 .nav-sidebar .nav-link:hover,
 .nav-sidebar .nav-link.active {
-    background-color: #1B4F8A !important;
-    color: #FFFFFF !important;
+    background-color: #885f9b !important;
+    color: #e9d0f5 !important;
 }
 
 /* Accent: botones y badges en dorado */
 .accent-navy .nav-sidebar .nav-link.active {
-    background-color: #B8860B !important;
+    background-color: #7c486f !important;
 }
 
 /* Footer */
-.main-footer { border-top: 2px solid #B8860B; }
+.main-footer { border-top: 2px solid #55304f; }
