@@ -31,6 +31,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 
+
 def _url_absoluta(nombre_url: str) -> str:
     """Construye una URL absoluta sin request (las tareas no tienen request).
 
@@ -136,11 +137,11 @@ def enviar_confirmacion_pedido(self, pedido_id: int) -> dict:
     # ── Enviar y manejar errores ────────────────────────────────────────
     try:
         mensaje.send()
+        # Dentro del except de enviar_confirmacion_pedido:
     except Exception as exc:
-        logger.error(
-            f'[correo_confirmacion] Error al enviar correo para pedido '
-            f'{pedido.numero_pedido}: {exc}'
-        )
+        logger.error(f"[correo_confirmacion] Error al enviar correo para pedido {pedido.numero}: {exc}")
+        if not getattr(settings, 'CELERY_TASK_ALWAYS_EAGER', False):
+            raise self.retry(exc=exc, countdown=60 * (self.request.retries + 1))
         # Reintento con espera creciente: 60 s, 120 s, 180 s
         raise self.retry(exc=exc, countdown=60 * (self.request.retries + 1))
 
