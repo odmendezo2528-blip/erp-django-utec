@@ -314,10 +314,22 @@ ACCOUNT_SESSION_REMEMBER       = True           # recordar sesión
 LOGOUT_REDIRECT_URL = '/'
 
 
-# ── CELERY ──
-REDIS_URL = env('REDIS_URL', default='')
-CELERY_BROKER_URL = REDIS_URL or 'memory://'
-CELERY_RESULT_BACKEND = REDIS_URL or 'cache+memory://'
+# ── CELERY ─────────────────────────────────────────────────────────────
+# Con REDIS_URL: broker real (necesita un worker aparte).
+# Sin REDIS_URL: modo EAGER (las tareas corren en el mismo proceso).
+REDIS_URL = env('REDIS_URL', default='').strip()
+
+if REDIS_URL:
+    CELERY_BROKER_URL         = REDIS_URL
+    CELERY_RESULT_BACKEND     = REDIS_URL
+    CELERY_TASK_ALWAYS_EAGER  = False
+else:
+    CELERY_BROKER_URL         = 'memory://'
+    CELERY_RESULT_BACKEND     = 'cache+memory://'
+    CELERY_TASK_ALWAYS_EAGER  = True
+
+CELERY_TASK_EAGER_PROPAGATES = True
+
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
