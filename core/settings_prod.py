@@ -1,5 +1,5 @@
 # core/settings_prod.py
-"""Configuración de producción — Render.com (versión final W03).
+"""Configuración de producción — Render.com (W03 + W11 + W17).
 
 Hereda settings.py y sobreescribe todo lo necesario para producción.
 
@@ -8,12 +8,9 @@ Variables de entorno requeridas en Render Dashboard:
     DATABASE_URL            → proporcionada automáticamente por Render PostgreSQL
     DJANGO_SETTINGS_MODULE  → core.settings_prod
     ALLOWED_HOSTS           → tu-app.onrender.com (o dejar vacío para auto)
-
-Uso local con Docker:
-    export DJANGO_SETTINGS_MODULE=core.settings_prod
-    export SECRET_KEY=dev-clave-temporal
-    export DATABASE_URL=postgres://erp_user:erp_pass@db:5432/erp_db
-    gunicorn core.wsgi --bind 0.0.0.0:8000
+    SENDGRID_API_KEY        → SG.xxxx (W17)
+    DEFAULT_FROM_EMAIL      → Sender verificado en SendGrid (W17)
+    ADMIN_EMAIL             → correo que recibe alertas (W17)
 """
 from .settings import *   # hereda toda la configuración base
 import os
@@ -26,10 +23,10 @@ SECRET_KEY = os.environ['SECRET_KEY']   # falla intencionalmente si no existe
 # ── HOSTS PERMITIDOS ────────────────────────────────────────────────────────
 # Render inyecta RENDER_EXTERNAL_HOSTNAME automáticamente
 _render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
-_extra_hosts  = os.environ.get('ALLOWED_HOSTS', '').split(',')
+_extra_hosts = os.environ.get('ALLOWED_HOSTS', '').split(',')
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1'] + (
-    [_render_host] if _render_host else [] 
+    [_render_host] if _render_host else []
 ) + [h for h in _extra_hosts if h]
 
 # ── BASE DE DATOS: PostgreSQL via DATABASE_URL ─────────────────────────────
@@ -56,36 +53,36 @@ CSRF_COOKIE_SECURE             = True
 X_FRAME_OPTIONS                = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF    = True
 SECURE_REFERRER_POLICY         = 'same-origin'
-# core/settings_prod.py — agregar al final, después de los SECURE_* headers:
 
 # ── ALMACENAMIENTO DE ARCHIVOS MEDIA (producción) ─────────────────────────
 # Usar django-storages con S3 para persistir archivos entre deploys.
-# Configurar estas variables en el dashboard de Render:
-#   AWS_ACCESS_KEY_ID       → Access Key del bucket
-#   AWS_SECRET_ACCESS_KEY   → Secret Key del bucket
-#   AWS_STORAGE_BUCKET_NAME → Nombre del bucket
-#   AWS_S3_REGION_NAME      → Región (ej. us-east-1)
-#   AWS_S3_CUSTOM_DOMAIN    → Dominio CDN opcional
-
+# Variables en el dashboard de Render:
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_STORAGE_BUCKET_NAME,
+#   AWS_S3_REGION_NAME, AWS_S3_CUSTOM_DOMAIN (opcional)
 _bucket = os.environ.get('AWS_STORAGE_BUCKET_NAME', '')
 
 if _bucket:
     # Solo activa S3 si la variable de entorno está configurada
-    DEFAULT_FILE_STORAGE  = 'storages.backends.s3boto3.S3Boto3Storage'
-    AWS_ACCESS_KEY_ID     = os.environ.get('AWS_ACCESS_KEY_ID', '')
-    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '')
+    DEFAULT_FILE_STORAGE    = 'storages.backends.s3boto3.S3Boto3Storage'
+    AWS_ACCESS_KEY_ID       = os.environ.get('AWS_ACCESS_KEY_ID', '')
+    AWS_SECRET_ACCESS_KEY   = os.environ.get('AWS_SECRET_ACCESS_KEY', '')
     AWS_STORAGE_BUCKET_NAME = _bucket
-    AWS_S3_REGION_NAME    = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
-    AWS_DEFAULT_ACL       = None        # el bucket controla el acceso
-    AWS_S3_FILE_OVERWRITE = False       # no sobreescribir si el nombre ya existe
-    AWS_QUERYSTRING_AUTH  = False       # URLs públicas (sin firma)
-    MEDIA_URL             = f'https://{_bucket}.s3.amazonaws.com/'
+    AWS_S3_REGION_NAME      = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
+    AWS_DEFAULT_ACL         = None      # el bucket controla el acceso
+    AWS_S3_FILE_OVERWRITE   = False     # no sobreescribir si el nombre ya existe
+    AWS_QUERYSTRING_AUTH    = False     # URLs públicas (sin firma)
+    MEDIA_URL               = f'https://{_bucket}.s3.amazonaws.com/'
 
 # ── ARCHIVOS ESTÁTICOS ─────────────────────────────────────────────────────
 # WhiteNoise ya configurado en settings.py; solo confirmar almacenamiento
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# ── LOGGING: solo WARNING y superiores en producción ──────────────────────
+# Si un estático no está en el manifest, usar la URL sin hash en vez de lanzar ValueError
+WHITENOISE_MANIFEST_STRICT = False
+
+# ── LOGGING ───────────────────────────────────────────────────────────────
+# Root en WARNING, pero 'ventas' en INFO para ver en los Logs de Render las
+# líneas [correo_confirmacion] y [stock_bajo] de las tareas Celery (W17).
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -108,13 +105,16 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': False,
         },
+        'ventas': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }
-# core/settings_prod.py — agregar después del bloque LOGGING:
 
 # ── CORREO (W17): SendGrid vía django-anymail ─────────────────────────────
+# SENDGRID_API_KEY viene de settings.py (from .settings import *).
+# Sin la variable, el correo queda en los Logs (backend de consola).
 if SENDGRID_API_KEY:
     EMAIL_BACKEND = 'anymail.backends.sendgrid.EmailBackend'
-
-# Si un estático no está en el manifest, usar la URL sin hash en vez de lanzar ValueError
-WHITENOISE_MANIFEST_STRICT = False
