@@ -43,7 +43,6 @@ from .checkout_utils import (
 # Configurar la clave secreta de Stripe
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
-from ventas.tasks import enviar_confirmacion_pedido
 
 
 
@@ -313,19 +312,22 @@ def pago_exitoso(request, pedido_id: int):
     """Vista de confirmación post-pago exitoso.
 
     Vacía el carrito de la sesión y muestra el número de pedido.
-    Stripe redirige aquí después de `stripe.confirmCardPayment` exitoso.
+    El correo de confirmación lo dispara SOLO el webhook de Stripe
+    (payment_intent.succeeded); aquí no se encola nada.
     """
-    from django.shortcuts import get_object_or_404
     pedido = get_object_or_404(Pedido, pk=pedido_id)
 
     # Vaciar el carrito al confirmar el pago
     _guardar_carrito(request, {})
-    enviar_confirmacion_pedido.delay(pedido.pk)
     messages.success(
         request,
         f'¡Pago exitoso! Tu pedido {pedido.numero_pedido} '
         f'está confirmado. Total: ${pedido.total_pagado}'
     )
+
+    return render(request, 'catalogo/pago_exitoso.html', {
+        'pedido': pedido,
+    })
     
 
     return render(request, 'catalogo/pago_exitoso.html', {
