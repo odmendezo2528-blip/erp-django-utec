@@ -27,6 +27,20 @@ stock bajo y reporte diario de ventas.
 - Reporte diario ejecutado a las 8:00 AM (W18)
 - python manage.py test → ≥ 155 tests OK
 
+## Sprint Backlog — actualización W16
+
+| Tarea | Estado |
+|---|---|
+| pip install celery redis flower | ✅ W16 |
+| core/celery.py + core/__init__.py | ✅ W16 |
+| CELERY_* en settings.py | ✅ W16 |
+| ventas/tasks.py (2 tareas placeholder) | ✅ W16 |
+| pago_exitoso: .delay() al vaciar carrito | ✅ W16 |
+| webhook: .delay() al confirmar pago | ✅ W16 |
+| 7 tests de Celery OK | ✅ W16 |
+| SendGrid correo transaccional real | ⏳ W17 |
+| Alerta de stock bajo por correo | ⏳ W17 |
+| Celery Beat + tareas programadas | ⏳ W18 |
 
 ## Sprint Backlog — actualización W17
 
@@ -34,14 +48,24 @@ stock bajo y reporte diario de ventas.
 |---|---|
 | pip install celery redis flower | ✅ W16 |
 | core/celery.py + tareas placeholder | ✅ W16 |
-| pip install django-anymail[sendgrid]==10.3 | ✅ W17 |
-| EMAIL_BACKEND configurado (console dev / SendGrid prod si hay API Key) | ✅ W17 |
+| pip install django-anymail | ✅ W17 |
+| EMAIL_BACKEND configurado (console dev) | ✅ W17 |
 | correo_enviado en Pedido + migración 0004 | ✅ W17 |
 | Template confirmacion_pedido.html + .txt | ✅ W17 |
 | Template alerta_stock.html + .txt | ✅ W17 |
-| enviar_confirmacion_pedido: correo real + idempotencia + retry | ✅ W17 |
+| enviar_confirmacion_pedido: correo real + idempotencia | ✅ W17 |
 | verificar_stock_bajo: alerta al admin | ✅ W17 |
-| 12 tests con mail.outbox (9 guía + 3 regresión) | ✅ W17 |
-| render.yaml: SENDGRID_API_KEY, DEFAULT_FROM_EMAIL, ADMIN_EMAIL | ✅ W17 |
-| Sender verificado en SendGrid + prueba real en Render | ⏳ W17 (en Render) |
+| 8 tests con mail.outbox | ✅ W17 |
 | Celery Beat + tareas programadas | ⏳ W18 |
+
+## Sprint 5 — Estado final W18
+
+| HU | Estado | Pts |
+|---|---|---|
+| HU-E6-01 a HU-E6-06 | ✅ Completadas | 18/18 |
+
+## Hito M6 — ALCANZADO ✅
+- Worker de Celery: procesa tareas.
+- Beat de Celery: programa tareas (reporte diario a las 8:00 AM).
+- Correos: confirmación de pedido y alerta de stock.
+- 8 tests de la W18 pasando.

@@ -6,9 +6,9 @@
 | **Número de espiral** | 5 |
 | **Nombre del ciclo** | E-commerce y Pagos |
 | **Semanas** | W13 – W15 |
-| **Fecha de inicio** | ___/___/_____ |
-| **Fecha de cierre** | ___/___/_____ |
-| **Responsable** | [Nombre del estudiante] |
+| **Fecha de inicio** | 17/11/2026 |
+| **Fecha de cierre** | 23/11/2026 |
+| **Responsable** | Odalis Denisse Mendez Obregon |
 | **Asesor** | MC. Román Fernando López González |
 
 ## 1. Objetivo del ciclo
@@ -37,7 +37,7 @@ automática vía webhook con descuento de stock.
 ## 3. Evidencias
 - URL catálogo: https://erp-django-utec.onrender.com/catalogo/
 - Webhook Stripe configurado en dashboard
-- Tests: Ran 147 tests → OK
+- Tests: Ran 165 tests → OK
 - Pedido 'pendiente' → 'pagado' via webhook verificado en /admin/
 - Stock decrementado verificado en /admin/productos/
 
@@ -52,7 +52,7 @@ automática vía webhook con descuento de stock.
 | Webhook payment_intent.succeeded → Pedido 'pagado' | ✅ |
 | Stock decrementado con F() (atómico) | ✅ |
 | Firma inválida → 400 | ✅ |
-| 147 tests OK | ✅ |
+| 165 tests OK | ✅ |
 
 ## 5. Problemas encontrados
 (completar durante la sesión)

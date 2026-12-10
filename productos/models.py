@@ -1,22 +1,19 @@
-
-# productos/models.py
+ # productos/models.py
 """Modelos de la app productos — Espiral 2 W05.
 
 Orden de implementación:
   1. Categoria  (sin FK)
   2. Producto   (FK → Categoria, FK → Proveedor)  ← Parte 3
 """
+
+from .validators import validar_imagen_producto
 from decimal import Decimal
-
-
-from django.core.exceptions import ValidationError   # ← agregar al inicio del archivo
-
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
 from proveedores.models import Proveedor
-# productos/models.py — agregar al inicio:
-from .validators import validar_imagen_producto
+
 
 class Categoria(models.Model):
     """Categoría para clasificar productos del catálogo.
@@ -40,8 +37,10 @@ class Categoria(models.Model):
 
     def __str__(self) -> str:
         return self.nombre
-    
-# Agregar después de la clase Categoria en productos/models.py
+
+    # Agregar después de la clase Categoria en productos/models.py
+
+    # Agregar dentro de la clase Producto, después de los campos y antes de Meta:
 
 class Producto(models.Model):
     """Artículo del inventario del ERP.
@@ -83,18 +82,20 @@ class Producto(models.Model):
     activo    = models.BooleanField(
         default=True, verbose_name='Activo'
     )
-    # Actualizar el campo imagen en la clase Producto:
+    
+    creado = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name='Fecha de registro'
+    )
+
     imagen = models.ImageField(
         upload_to='productos/',
         null=True,
         blank=True,
         verbose_name='Imagen del producto',
-        help_text='Formatos: JPEG, PNG, WEBP. Máximo 5 MB.',
-        validators=[validar_imagen_producto],   # ← agregar
+        help_text='Formatos permitidos: JPEG, PNG, WEBP. Máximo 5 MB.',
+        validators=[validar_imagen_producto]
     )
-    creado    = models.DateTimeField(
-            auto_now_add=True, verbose_name='Fecha de registro'
-        )
 
     class Meta:
         verbose_name        = 'Producto'
@@ -103,10 +104,12 @@ class Producto(models.Model):
 
     def __str__(self) -> str:
         return f"{self.nombre} (${self.precio:.2f})"
-    
+
     # Agregar dentro de la clase Producto, después de los campos y antes de Meta:
 
-    def clean(self) -> None:
+from django.core.exceptions import ValidationError   # ← agregar al inicio del archivo
+
+def clean(self) -> None:
         """Validaciones de negocio cruzadas para Producto.
 
         Ejecutadas por full_clean() (formularios y llamadas explícitas).

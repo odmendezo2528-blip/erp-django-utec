@@ -7,9 +7,9 @@
 | **Número de espiral** | 1 |
 | **Nombre del ciclo** | Infraestructura y Configuración Base |
 | **Semanas** | W01 – W03 |
-| **Fecha de inicio** | _17_/_09_/_2026_ |
-| **Fecha de cierre** | _07_/_10_/_2026_ |
-| **Responsable** | [Paulina Ramírez González] |
+| **Fecha de inicio** | ___/___/_____ |
+| **Fecha de cierre** | ___/___/_____ |
+| **Responsable** | [Nombre del estudiante] |
 | **Asesor** | MC. Román Fernando López González |
 
 ---
@@ -26,71 +26,86 @@ posterior tenga una URL pública verificable desde el inicio del proyecto.
 
 | # | Tarea | Estado | Tiempo invertido |
 |---|---|---|---|
-| 1 | Configurar Python 3.11 embeddable en USB | ✅ | 1:30 h |
-| 2 | Instalar pip y virtualenv | ✅ | 1:00 h |
-| 3 | Configurar Git Portable | ✅ | 1:00 h |
-| 4 | Crear scripts iniciar/finalizar sesión | ✅ | 2:00 h |
-| 5 | Crear proyecto Django con 5 apps | ✅ | 2:30 h |
-| 6 | Sistema de templates Fable 5 AzulERP | ✅ | 2:30 h |
-| 7 | Configurar WhiteNoise y estáticos | ✅ | 1:30 h |
-| 8 | Completar settings_prod.py con PostgreSQL | ✅ | 2:00 h |
-| 9 | Crear Procfile, Dockerfile, docker-compose.yml | ✅ | 2:30 h |
-| 10 | Crear render.yaml | ✅ | 1:00 h |
-| 11 | Desplegar en Render.com → URL pública | ✅ | 2:30 h |
-| 12 | Ejecutar Sprint 0 Review y Retrospectiva | ✅ | 1:30 h |
+| 1 | Configurar Python 3.11 embeddable en USB | ✅ | h:mm |
+| 2 | Instalar pip y virtualenv | ✅ | h:mm |
+| 3 | Configurar Git Portable | ✅ | h:mm |
+| 4 | Crear scripts iniciar/finalizar sesión | ✅ | h:mm |
+| 5 | Crear proyecto Django con 5 apps | ✅ | h:mm |
+| 6 | Sistema de templates Fable 5 AzulERP | ✅ | h:mm |
+| 7 | Configurar WhiteNoise y estáticos | ✅ | h:mm |
+| 8 | Completar settings_prod.py con PostgreSQL | ✅ | h:mm |
+| 9 | Crear Procfile, Dockerfile, docker-compose.yml | ✅ | h:mm |
+| 10 | Crear render.yaml | ✅ | h:mm |
+| 11 | Desplegar en Render.com → URL pública | ✅ | h:mm |
+| 12 | Ejecutar Sprint 0 Review y Retrospectiva | ✅ | h:mm |
 
 ---
 
 ## 3. Evidencias generadas
 
-- [✅] Repositorio GitHub: `https://github.com/paurmzg/django.git`
-- [✅] URL pública Render: `https://django-9osz.onrender.com`
-- [✅] Captura de pantalla: `evidencias/espiral_01/render_url.png`
-- [✅] Captura de pantalla: `evidencias/espiral_01/manage_check.png`
-- [✅] Resultado de tests: `Ran 33 tests in X.XXXs — OK`
-- [✅] Commit de cierre: `efd081c (HEAD -> main) Sprint 0 W01: entorno portable + proyecto Django base + 5 apps`
-
-
+- [ ] Repositorio GitHub: https://github.com/sjaguilary2528-beep/erp-django-utec.git
+- [ ] URL pública Render: https://erp-django-utec-samara.onrender.com
+- [ ] Captura de pantalla: `evidencias/espiral_01/render_url.png`
+- [ ] Captura de pantalla: `evidencias/espiral_01/manage_check.png`
+- [ ] Resultado de tests: Ran 35 tests in 1.296s OK
+- [ ] Commit de cierre: [main 0f3428f] Sprint 0 CIERRE [M1]: Render.com desplegado + 33 tests OK + Ficha Schmelkes E1
+ 14 files changed, 1010 insertions(+), 121 deletions(-)
+ delete mode 100644 Fichas/espiral_01_infra.md
+ create mode 100644 evidencias/Captura de pantalla 2026-10-17 225545.png
+ create mode 100644 evidencias/Captura de pantalla 2026-10-17 225654.png
+ create mode 100644 evidencias/Captura de pantalla 2026-10-17 225738.png
+ create mode 100644 "evidencias/Inicio \302\267 UTEC Celaya.html"
+ create mode 100644 "evidencias/Inicio \302\267 UTEC Celaya_files/bootstrap.bundle.min.js.descarga"
+ create mode 100644 "evidencias/Inicio \302\267 UTEC Celaya_files/bootstrap.min.css"
+ create mode 100644 "evidencias/Inicio \302\267 UTEC Celaya_files/css2"
+ create mode 100644 evidencias/espiral_01
+ create mode 100644 sprint0_retrospective.md
+ create mode 100644 tests/test_w03_deploy.py
 ---
 
 ## 4. Criterios de aceptación verificados
 
 | Criterio | ¿Cumplido? | Evidencia |
 |---|---|---|
-| `manage.py check --deploy` sin warnings críticos | ✅ | Captura de terminal |
-| URL pública `https://…onrender.com/` → HTTP 200 | ✅ | Captura del navegador |
-| Repositorio con ≥ 6 commits en rama `main` | ✅ | `git log --oneline` |
-| 33 tests pasando (W01 + W02 + W03) | ✅ | Resultado pytest |
-| Ficha Schmelkes E1 completa | ✅ | Este documento |
+| `manage.py check --deploy` sin warnings críticos | ✅ / ❌ | Captura de terminal |
+| URL pública `https://…onrender.com/` → HTTP 200 | ✅ / ❌ | Captura del navegador |
+| Repositorio con ≥ 6 commits en rama `main` | ✅ / ❌ | `git log --oneline` |
+| 33 tests pasando (W01 + W02 + W03) | ✅ / ❌ | Resultado pytest |
+| Ficha Schmelkes E1 completa | ✅ / ❌ | Este documento |
 
 ---
 
 ## 5. Problemas encontrados y soluciones
 
 | Problema | Causa | Solución aplicada |
-|Configuración del entorno portable|Dependencias no configuradas|Se instaló pip y virtualenv.
-| Archivos estáticos no cargaban|Configuración para producción incompleta|Se configuró WhiteNoise. |
-| Procesos repetitivos|Falta de automatización |Se crearon scripts de inicio y cierre. |
-
+|---|---|---|
+| | | |
+| | | |
+b7afaf9 (HEAD -> main, origin/main) Corregir variables del superusuario
+48ea360 Actualizar configuracion para produccion
+7bcbc0c Crear superusuario para produccion
+b094e23 Merge con remoto, conservar versiones locales
+806bdea Fix settings_prod y render.yaml para Render
 ---
 
 ## 6. Lecciones aprendidas
 
-1.Un entorno portable facilita el desarrollo en diferentes equipos.
-2.La configuración de producción debe separarse del entorno local.
-3.La automatización reduce errores y tareas repetitivas.
+1.
+2.
+3.
 
 ---
 
 ## 7. Tiempo total invertido
 
 | Categoría | Horas |
-| Diseño / planeación | 2h |
-| Implementación | 9h |
-| Pruebas | 3h |
-| Despliegue | 2.5h |
-| Documentación | 3.5h |
-| **Total Espiral 1** | 20h |
+|---|---|
+| Diseño / planeación | |
+| Implementación | |
+| Pruebas | |
+| Despliegue | |
+| Documentación | |
+| **Total Espiral 1** | |
 
 ---
 

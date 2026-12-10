@@ -9,6 +9,7 @@ Resultado esperado:
 """
 from django.test import TestCase
 from django.urls import reverse
+from django.contrib.auth.models import User
 
 
 class TemplatesRenderTest(TestCase):
@@ -26,29 +27,38 @@ class TemplatesRenderTest(TestCase):
         self.assertTemplateUsed(response, 'base.html')
 
     def test_productos_usa_template_correcto(self):
-        """La vista de productos debe usar productos/index.html."""
-        response = self.client.get(reverse('productos:inicio'))
+        """La vista de productos debe usar productos/lista.html."""
+        response = self.client.get(reverse('productos:lista'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'productos/index.html')
+        self.assertTemplateUsed(response, 'productos/lista.html')
 
     def test_clientes_usa_template_correcto(self):
-        """La vista de clientes debe usar clientes/index.html."""
-        response = self.client.get(reverse('clientes:inicio'))
+        """La vista de clientes debe usar clientes/lista.html."""
+        response = self.client.get(reverse('clientes:lista'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'clientes/index.html')
+        self.assertTemplateUsed(response, 'clientes/lista.html')
 
     def test_proveedores_usa_template_correcto(self):
         """La vista de proveedores debe usar proveedores/index.html."""
-        response = self.client.get(reverse('proveedores:inicio'))
+        response = self.client.get(reverse('proveedores:lista'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proveedores/index.html')
 
     def test_ventas_usa_template_correcto(self):
-        """La vista de ventas debe usar ventas/index.html."""
-        response = self.client.get(reverse('ventas:inicio'))
+        """La vista de ventas debe usar ventas/lista.html."""
+        # 1. Creamos un usuario y lo logueamos
+        user = User.objects.create_user('test_w02', password='pass')
+        self.client.force_login(user)
+        
+        # 2. Ahora sí, hacemos la petición
+        response = self.client.get(reverse('ventas:lista'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'ventas/index.html')
-
+        self.assertTemplateUsed(response, 'ventas/lista.html')
+        # 2. Ahora sí, hacemos la petición
+        response = self.client.get(reverse('ventas:lista'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'ventas/lista.html')
+        
     def test_reportes_usa_template_correcto(self):
         """La vista de reportes debe usar reportes/index.html."""
         response = self.client.get(reverse('reportes:inicio'))
@@ -106,4 +116,3 @@ class StaticFilesConfigTest(TestCase):
         idx_wn   = m.index('whitenoise.middleware.WhiteNoiseMiddleware')
         self.assertLess(idx_sec, idx_wn,
                         "SecurityMiddleware debe ir ANTES que WhiteNoise")
-        

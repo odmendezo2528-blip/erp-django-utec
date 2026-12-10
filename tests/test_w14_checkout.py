@@ -1,15 +1,4 @@
-"""Suite de pruebas W14 — Checkout y proceso de pago con Stripe.
-
-Usa unittest.mock.patch para simular stripe.PaymentIntent.create
-sin requerir claves reales ni conexión a internet.
-
-Ejecutar con:
-    python manage.py test tests.test_w14_checkout --verbosity=2
-
-Resultado esperado:
-    Ran 8 tests in X.XXXs
-    OK
-"""
+"""Suite de pruebas W14 — Checkout y proceso de pago con Stripe."""
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
@@ -45,19 +34,14 @@ class CheckoutAutenticacionTest(TestCase):
         user = User.objects.create_user('empty', password='pass')
         self.client.force_login(user)
         r = self.client.get(reverse('catalogo:checkout'))
-        self.assertRedirects(r, reverse('catalogo:catalogo'),
-                             fetch_redirect_response=False)
+        self.assertRedirects(r, reverse('catalogo:catalogo'), fetch_redirect_response=False)
 
     def test_checkout_get_con_carrito_devuelve_200(self):
         """GET /catalogo/checkout/ con carrito → 200 (resumen visible)."""
         ConfiguracionERP.get_instance()
         cat  = Categoria.objects.create(nombre='Cat')
-        prod = Producto.objects.create(
-            nombre='P', precio=Decimal('100.00'),
-            stock=5, categoria=cat
-        )
-        user = User.objects.create_user('userco', password='pass',
-                                        email='userco@test.com')
+        prod = Producto.objects.create(nombre='P', precio=Decimal('100.00'), stock=5, categoria=cat)
+        user = User.objects.create_user('userco', password='pass', email='userco@test.com')
         self.client.force_login(user)
         _setup_carrito(self.client, prod)
         r = self.client.get(reverse('catalogo:checkout'))
@@ -70,13 +54,8 @@ class CheckoutPagoTest(TestCase):
     def setUp(self):
         ConfiguracionERP.get_instance()
         cat       = Categoria.objects.create(nombre='Cat')
-        self.prod = Producto.objects.create(
-            nombre='Laptop', precio=Decimal('500.00'),
-            stock=5, categoria=cat
-        )
-        self.user = User.objects.create_user(
-            'payer', password='pass', email='payer@test.com'
-        )
+        self.prod = Producto.objects.create(nombre='Laptop', precio=Decimal('500.00'), stock=5, categoria=cat)
+        self.user = User.objects.create_user('payer', password='pass', email='payer@test.com')
         self.client.force_login(self.user)
         _setup_carrito(self.client, self.prod)   # 2 × 500 = 1000
 
@@ -112,9 +91,7 @@ class CheckoutPagoTest(TestCase):
         """Se debe crear (o encontrar) un Cliente ERP para el usuario."""
         mock_pi.return_value = MagicMock(client_secret='pi_test_secret')
         self.client.post(reverse('catalogo:checkout'))
-        self.assertTrue(
-            Cliente.objects.filter(correo=self.user.email).exists()
-        )
+        self.assertTrue(Cliente.objects.filter(correo=self.user.email).exists())
 
     @patch('catalogo.views.stripe.PaymentIntent.create')
     def test_post_checkout_llama_stripe_con_monto_correcto(self, mock_pi):
@@ -135,10 +112,6 @@ class PagoExitosoTest(TestCase):
 
     def setUp(self):
         ConfiguracionERP.get_instance()
-        cat  = Categoria.objects.create(nombre='C')
-        prod = Producto.objects.create(
-            nombre='P', precio=Decimal('100.00'), stock=5, categoria=cat
-        )
         cli  = Cliente.objects.create(nombre='C', correo='c@t.com')
         self.pedido = Pedido.objects.create(
             numero_pedido='PED-2025-0001',
@@ -149,22 +122,14 @@ class PagoExitosoTest(TestCase):
 
     def test_pago_exitoso_devuelve_200(self):
         """GET /catalogo/pago-exitoso/<id>/ → 200."""
-        r = self.client.get(
-            reverse('catalogo:pago_exitoso', args=[self.pedido.pk])
-        )
+        r = self.client.get(reverse('catalogo:pago_exitoso', args=[self.pedido.pk]))
         self.assertEqual(r.status_code, 200)
 
     def test_pago_exitoso_vacia_carrito(self):
         """Visitar pago_exitoso vacía la sesión del carrito."""
         session = self.client.session
-        session['carrito'] = {'1': {'nombre': 'P', 'precio': '100',
-                                     'cantidad': 1}}
+        session['carrito'] = {'1': {'nombre': 'P', 'precio': '100', 'cantidad': 1}}
         session.save()
 
-        self.client.get(
-            reverse('catalogo:pago_exitoso', args=[self.pedido.pk])
-        )
-        # El carrito en la sesión debe quedar vacío
-        self.assertEqual(
-            self.client.session.get('carrito', {}), {}
-        )
+        self.client.get(reverse('catalogo:pago_exitoso', args=[self.pedido.pk]))
+        self.assertEqual(self.client.session.get('carrito', {}), {})

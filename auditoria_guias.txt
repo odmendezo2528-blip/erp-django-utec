@@ -1,0 +1,96 @@
+Proyecto: E:\WorkSpace_ERP
+Guías:    E:\
+Leyenda: ✅ completo · ⚠️ le faltan líneas · ❌ no existe / muy incompleto · ↪ lo reemplaza una guía posterior (normal)
+
+════════════════════════════════════════════════════════════════════════
+  W17
+════════════════════════════════════════════════════════════════════════
+  ✅ .env
+  ↪ core/settings.py — 13% (lo reemplaza/amplía W18; revisa contra esa guía)
+  ❌ core/settings_prod.py — 0% (1 de 1 líneas no encontradas)
+       · guía L204: EMAIL_BACKEND = 'anymail.backends.sendgrid.EmailBackend'
+  ✅ ventas/models.py
+  ⚠️ templates/emails/confirmacion_pedido.html — 99% (1 de 127 líneas no encontradas)
+       · guía L475: ${% widthratio item.cantidad 1 item.precio %}
+  ✅ templates/emails/alerta_stock.html
+  ↪ ventas/tasks.py — 75% (lo reemplaza/amplía W18; revisa contra esa guía)
+  ✅ .env.example
+  ⚠️ tests/test_w17_correo.py — 93% (6 de 83 líneas no encontradas)
+       · guía L1006: from ventas.tasks         import (
+       · guía L1008: verificar_stock_bajo,
+       · guía L1055: mail.outbox = []   # limpiar la bandeja de prueba antes de cada test
+       · guía L1089: self.assertFalse(pedido.correo_enviado)
+       · guía L1145: cuerpo = mail.outbox[0].body
+       · guía L1146: self.assertIn('Teclado Escaso', cuerpo)
+  ✅ sprint5_planning.md
+  ✅ finalizar_sesion.bat
+
+════════════════════════════════════════════════════════════════════════
+  W18
+════════════════════════════════════════════════════════════════════════
+  ✅ templates/emails/reporte_ventas.html
+  ✅ templates/emails/reporte_ventas.txt
+  ❌ ventas/tasks.py — 50% (34 de 68 líneas no encontradas)
+       · guía L396: max_retries=2,
+       · guía L397: name='ventas.reporte_ventas_diario',
+       · guía L399: def reporte_ventas_diario(self) -> dict:
+       · guía L415: from django.db.models import (
+       · guía L416: DecimalField, ExpressionWrapper, F, Sum,
+       · guía L420: from configuracion.models import ConfiguracionERP   # import local
+       · guía L421: from ventas.models        import DetalleVenta, Pedido  # import local
+       · guía L428: fecha_pedido__date=hoy,
+       · guía L437: top_productos = list(
+       · guía L438: DetalleVenta.objects
+       · guía L439: .filter(venta__fecha__date=hoy)
+       · guía L440: .values(nombre=F('producto__nombre'))
+       · guía L441: .annotate(
+       · guía L442: unidades=Sum('cantidad'),
+       · guía L443: ingreso=Sum(
+       · guía L444: ExpressionWrapper(
+       · guía L445: F('cantidad') * F('precio_unitario'),
+       · guía L446: output_field=DecimalField(max_digits=12, decimal_places=2)
+       · guía L450: .order_by('-ingreso')[:5]
+       · guía L454: f'[reporte_diario] {hoy}: {total_pedidos} pedidos, '
+       · guía L455: f'${total_facturado} facturados, '
+       · guía L456: f'{len(top_productos)} productos top.'
+       · guía L461: _enviar_reporte_ventas(
+       · guía L462: hoy, total_pedidos, total_facturado, top_productos, config
+       · guía L469: 'top_productos':   top_productos,
+       · guía L473: def _enviar_reporte_ventas(
+       · guía L474: fecha, total_pedidos, total_facturado, top_productos, config
+       · guía L485: url_admin = (
+       · guía L486: 'https://erp-django-utec.onrender.com/admin/ventas/venta/'
+       · guía L488: fecha_str = fecha.strftime('%d/%m/%Y')
+       · guía L491: 'fecha':           fecha_str,
+       · guía L499: asunto      = f'Reporte de ventas del {fecha_str} — {config.nombre_empresa}'
+       · guía L500: texto_plano = render_to_string('emails/reporte_ventas.txt',  contexto)
+       · guía L509: to         = [admin_correo],
+  ⚠️ core/settings.py — 92% (1 de 12 líneas no encontradas)
+       · guía L567: from datetime import timedelta   # ← agregar si no está
+  ✅ docker-compose.yml
+  ❌ tests/test_w18_beat.py — 81% (14 de 73 líneas no encontradas)
+       · guía L732: from ventas.tasks         import reporte_ventas_diario, verificar_stock_bajo
+       · guía L765: config['schedule'], crontab,
+       · guía L766: "reporte_ventas_diario debe usar crontab, no timedelta"
+       · guía L776: config['schedule'], timedelta,
+       · guía L777: "verificar_stock_bajo debe usar timedelta"
+       · guía L798: venta = Venta.objects.create(cliente=cli)
+       · guía L799: DetalleVenta.objects.create(
+       · guía L800: venta=venta, producto=self.prod,
+       · guía L801: cantidad=3, precio_unitario=Decimal('500.00')
+       · guía L808: total_pagado  = Decimal('1500.00'),
+       · guía L827: DetalleVenta.objects.all().delete()
+       · guía L833: cuerpo = mail.outbox[0].body
+       · guía L834: self.assertIn('0', cuerpo)
+       · guía L842: self.assertGreaterEqual(resultado['total_pedidos'], 0)
+  ✅ sprint5_retrospective.md
+  ✅ fichas/espiral_06_async.md
+  ✅ sprint5_planning.md
+  ✅ finalizar_sesion.bat
+
+════════════════════════════════════════════════════════════════════════
+  RESUMEN
+════════════════════════════════════════════════════════════════════════
+  Semana   ✅    ⚠️    ❌
+  W17      8    2    1   ← revisar
+  W18      7    1    2   ← revisar

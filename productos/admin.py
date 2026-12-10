@@ -1,15 +1,12 @@
-# productos/admin.py — actualizar ProductoAdmin:
-from django.contrib  import admin
+# productos/admin.py
+from django.contrib import admin
 from django.utils.html import format_html
-
 from .models import Categoria, Producto
-
 
 @admin.register(Categoria)
 class CategoriaAdmin(admin.ModelAdmin):
     list_display  = ['pk', 'nombre', 'descripcion']
     search_fields = ['nombre']
-
 
 @admin.register(Producto)
 class ProductoAdmin(admin.ModelAdmin):

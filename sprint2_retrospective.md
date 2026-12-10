@@ -1,7 +1,7 @@
 # Sprint 2 Retrospective — ERP Django
 ## Semanas W07–W09 · Espiral 3: CRUD Web y Autenticación
 
-**Fecha:** _21_/_10_/_2026_
+**Fecha:** 26/10/2026
 
 ## ¿Qué funcionó bien? (Keep)
 1. select_related() en W07 evitó queries N+1 desde el inicio.
@@ -11,7 +11,7 @@
 
 ## ¿Qué mejorar? (Improve)
 1. Documentar mejor el orden de LoginRequired + PermissionRequired.
-2. Agregar template 403.html para mostrar error personalizado Fable 5.
+2. Agregar template 403.html para mostrar error personalizado.
 
 ## Acción de mejora (Kaizen) para Sprint 3
 > "En el Sprint 3 (DRF), documentaré los endpoints con docstrings

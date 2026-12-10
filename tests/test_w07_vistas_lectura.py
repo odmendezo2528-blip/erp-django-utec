@@ -12,6 +12,7 @@ Resultado esperado:
 """
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -121,6 +122,11 @@ class VentaVistaTest(TestCase):
     """Tests de ListView y DetailView de Venta."""
 
     def setUp(self):
+        self.client.force_login(
+            get_user_model().objects.create_superuser(
+                'tester_ventas', 'v@test.com', 'pass12345'
+            )
+        )
         cat   = Categoria.objects.create(nombre='Cat')
         prod  = Producto.objects.create(
             nombre='P', precio=Decimal('100.00'),

@@ -1,18 +1,6 @@
-"""Suite de pruebas W11 — ImageField, validadores y API media.
-
-Verifica: subida válida, validación MIME, tamaño máximo,
-          URL en la API, imagen en formulario web.
-
-Ejecutar con:
-    python manage.py test tests.test_w11_media --verbosity=2
-
-Resultado esperado:
-    Ran 8 tests in X.XXXs
-    OK
-"""
+"""Suite de pruebas W11 — ImageField, validadores y API media."""
 import io
 import os
-
 from decimal import Decimal
 from PIL import Image
 
@@ -78,7 +66,6 @@ class ValidadorImagenTest(TestCase):
 
     def test_imagen_muy_grande_lanza_error(self):
         """Una imagen mayor a 5 MB debe lanzar ValidationError."""
-        # Crear un SimpleUploadedFile con size simulado > 5MB
         archivo = _imagen()
         archivo.size = 6 * 1024 * 1024   # simular 6MB
         with self.assertRaises(ValidationError) as ctx:

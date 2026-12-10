@@ -44,12 +44,23 @@ class DetalleVentaAdmin(admin.ModelAdmin):
         return f"${obj.subtotal:.2f}"
 
 
+from django.contrib import admin
+from .models import Pedido
+
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
-    """Admin de pedidos de e-commerce."""
+    list_display    = ['numero_pedido', 'cliente', 'estado', 'total_pagado', 'creado']
+    list_filter     = ['estado']
+    search_fields   = ['numero_pedido', 'cliente__nombre']
+    readonly_fields = ['creado', 'items_snapshot']
+    ordering        = ['-creado']
 
-    list_display   = ['numero_pedido', 'cliente', 'estado',
-                      'fecha_pedido', 'total_pagado']
-    search_fields  = ['numero_pedido', 'cliente__nombre']
-    list_filter    = ['estado']
-    readonly_fields = ['fecha_pedido']
+    actions = ['reenviar_confirmacion']
+
+    @admin.action(description='Enviar correo de confirmación (pagados sin correo)')
+    def reenviar_confirmacion(self, request, queryset):
+        from ventas.tasks import enviar_confirmacion_pedido
+        pendientes = list(queryset.filter(estado='pagado', correo_enviado=False))
+        for pedido in pendientes:
+            enviar_confirmacion_pedido.delay(pedido.pk)
+        self.message_user(request, f'Correos enviados a la cola: {len(pendientes)}')

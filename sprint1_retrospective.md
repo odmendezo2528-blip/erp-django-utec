@@ -1,7 +1,7 @@
 # Sprint 1 Retrospective — ERP Django
 ## Semanas W04–W06 · Espiral 2: Modelado de Datos y ORM
 
-**Fecha:** _13_/_10_/_2026_
+**Fecha:** ___/___/_____
 
 ## ¿Qué funcionó bien? (Keep)
 1. Diseñar el ER en papel antes de escribir código evitó errores de FK.

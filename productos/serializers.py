@@ -1,4 +1,4 @@
-# productos/serializers.py — versión W11
+# productos/serializers.py
 """Serializers de la app productos — W11.
 
 Novedades respecto a W10:
@@ -19,13 +19,7 @@ class CategoriaSerializer(serializers.ModelSerializer):
 
 
 class ProductoSerializer(serializers.ModelSerializer):
-    """Serializer de Producto con URL absoluta de imagen.
-
-    imagen_url: URL completa de la imagen del producto.
-                None si el producto no tiene imagen.
-                Requiere que el contexto incluya 'request'
-                (automático en vistas APIView).
-    """
+    """Serializer de Producto con URL absoluta de imagen."""
 
     categoria_nombre = serializers.CharField(
         source='categoria.nombre',
@@ -49,21 +43,14 @@ class ProductoSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id', 'creado',
             'categoria_nombre', 'proveedor_nombre',
-            'imagen_url',       # solo lectura — se construye en get_imagen_url
+            'imagen_url',       
         ]
         extra_kwargs = {
             'imagen': {'required': False, 'allow_null': True},
         }
 
     def get_imagen_url(self, obj: Producto) -> str | None:
-        """Devuelve la URL absoluta de la imagen del producto.
-
-        Args:
-            obj: instancia de Producto.
-
-        Returns:
-            URL absoluta como string, o None si no hay imagen.
-        """
+        """Devuelve la URL absoluta de la imagen del producto."""
         request = self.context.get('request')
         if obj.imagen and request:
             return request.build_absolute_uri(obj.imagen.url)

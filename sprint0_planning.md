@@ -12,4 +12,4 @@
 - URL pública: https://erp-django-utec.onrender.com
 - Tests: Ran 33 tests → OK
 - Commits: ≥ 6 en rama main
-- Fecha: _07_/_10_/_2026_
+- Fecha: 17/10/26

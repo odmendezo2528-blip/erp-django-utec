@@ -1,7 +1,7 @@
 # Sprint 4 Retrospective — ERP Django
 ## Semanas W13–W15 · Espiral 5: E-commerce y Pagos
 
-**Fecha:** ___/___/_____
+**Fecha:** 23/11/2026
 
 ## ¿Qué funcionó bien? (Keep)
 1. items_snapshot en el Pedido resolvió elegantemente el problema

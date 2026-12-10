@@ -2,13 +2,6 @@
 
 Verifica: redirección sin auth, GET con auth, POST válido,
           POST inválido, borrado con redirect.
-
-Ejecutar con:
-    python manage.py test tests.test_w08_escritura --verbosity=2
-
-Resultado esperado:
-    Ran 12 tests in X.XXXs
-    OK
 """
 from decimal import Decimal
 
@@ -27,14 +20,12 @@ class ProductoEscrituraTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(
-            'testuser', password='testpass123'
-        )
+            'testuser', password='testpass123', is_superuser=True)
         self.cat  = Categoria.objects.create(nombre='Cat Test')
         self.prod = Producto.objects.create(
             nombre='Laptop', precio=Decimal('10000.00'),
             stock=5, categoria=self.cat
         )
-
     # ── Protección de autenticación ──────────────────────────────────────
 
     def test_crear_sin_auth_redirige_a_login(self):
@@ -88,7 +79,7 @@ class ProductoEscrituraTest(TestCase):
         r = self.client.post(reverse('productos:crear'), datos)
         self.assertEqual(r.status_code, 200)
         self.assertFormError(r, 'form', 'precio',
-                             'Ensure this value is greater than or equal to 0.00.')
+                             'Asegúrese de que este valor sea mayor o igual a 0.00.')
 
     def test_delete_elimina_producto(self):
         """POST /productos/<id>/eliminar/ → borra el producto y redirige."""
@@ -134,9 +125,8 @@ class ClienteEscrituraTest(TestCase):
             'activo': True,
         })
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'ya existe')
-
-
+        self.assertContains(r, 'Ya existe')
+        
 class ProveedorEscrituraTest(TestCase):
     """Tests de CreateView y DeleteView de Proveedor."""
 
@@ -165,7 +155,7 @@ class VentaEscrituraTest(TestCase):
     """Tests de crear_venta y VentaDeleteView."""
 
     def setUp(self):
-        self.user = User.objects.create_user('userV', password='pass')
+        self.user = User.objects.create_user('userV', password='pass', is_superuser=True)
         cat       = Categoria.objects.create(nombre='Cat')
         self.prod = Producto.objects.create(
             nombre='P', precio=Decimal('100.00'), stock=5, categoria=cat
@@ -173,8 +163,9 @@ class VentaEscrituraTest(TestCase):
         self.cli  = Cliente.objects.create(nombre='C', correo='c@t.com')
 
     def test_crear_venta_sin_auth_redirige(self):
+        """Sin login → 403 por permisos (W09) o 302 (W08)."""
         r = self.client.get(reverse('ventas:crear'))
-        self.assertEqual(r.status_code, 302)
+        self.assertIn(r.status_code, [302, 403])
 
     def test_post_valido_crea_venta(self):
         """POST válido crea Venta + DetalleVenta y redirige al detalle."""
