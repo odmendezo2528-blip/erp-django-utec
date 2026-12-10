@@ -65,5 +65,5 @@
 </div>
 
 <a href="{% url 'ventas:lista' %}" class="btn-erp-primary">← Volver</a>
+<a href="{% url 'ventas:pdf' venta.pk %}" class="btn-erp-primary" target="_blank">🖨️ Imprimir PDF</a>
 {% endblock %}
-<a href="{% url 'ventas:pdf' venta.pk %}" target="_blank">🖨️ Imprimir PDF</a>

@@ -29,6 +29,14 @@
             <td style="font-weight:700;color:var(--clr-gold);">
                 ${{ v.total }}
             </td>
+            {% if user.is_authenticated %}
+            <td>
+                <a href="{% url 'ventas:detalle' v.pk %}"
+                   class="btn-erp-primary btn-erp-sm">👁️ Ver</a>
+                <a href="{% url 'ventas:pdf' v.pk %}"
+                   class="btn-erp-primary btn-erp-sm" target="_blank">🖨️ PDF</a>
+            </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
