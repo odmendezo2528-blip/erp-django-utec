@@ -56,7 +56,12 @@ def _manejar_pago_exitoso(payment_intent):
 
         # ── NUEVO W16: Disparar la tarea asíncrona ──
         from ventas.tasks import enviar_confirmacion_pedido
-        enviar_confirmacion_pedido.delay(pedido.pk)
+        try:
+            enviar_confirmacion_pedido.delay(pedido.pk)
+        except Exception:
+            logger.exception(
+                f'Webhook: no se pudo encolar la confirmación del pedido {pedido.numero_pedido}.'
+            )
     else:
         logger.info(f'Pedido {pedido.numero_pedido} ya estaba pagado — idempotente.')
 
