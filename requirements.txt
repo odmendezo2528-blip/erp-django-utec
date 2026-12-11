@@ -56,7 +56,7 @@ requests==2.34.2
 s3transfer==0.19.3
 six==1.17.0
 sqlparse==0.6.0
-stripe==7.8.0
+stripe==7.14.1
 svglib==2.4.0
 tinycss2==1.5.1
 tinyhtml5==2.1.0
