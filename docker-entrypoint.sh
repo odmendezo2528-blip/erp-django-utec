@@ -36,5 +36,11 @@ else
     echo "==> [entrypoint] Worker de Celery embebido DESACTIVADO."
 fi
 
+echo "==> [diag] stripe (python plano):"
+python -c "import stripe; print(stripe.VERSION, stripe.apps)" || true
+echo "==> [diag] stripe (con Django cargado):"
+python manage.py shell -c "import stripe; print(stripe.VERSION, stripe.apps)" || true
+python -m pip list 2>/dev/null | grep -i -E "^(stripe|django|typing_extensions) " || true
+
 echo "==> [entrypoint] Iniciando Gunicorn..."
 exec gunicorn core.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120 --log-file - --access-logfile -
