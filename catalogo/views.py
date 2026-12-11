@@ -129,7 +129,9 @@ def checkout(request):
                 amount          = monto_centavos,
                 currency        = 'mxn',
                 metadata        = {'pedido_id': pedido.pk, 'pedido_num': pedido.numero_pedido, 'cliente': cliente.nombre},
-                idempotency_key = f'pedido-{pedido.pk}',
+                idempotency_key = (
+                    f'pedido-{pedido.pk}-{pedido.numero_pedido}-{monto_centavos}'
+                ),
             )
             return render(request, 'catalogo/checkout.html', {
                 'carrito': carrito, 'totales': totales, 'pedido': pedido,
