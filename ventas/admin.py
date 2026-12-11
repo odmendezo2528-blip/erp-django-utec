@@ -50,11 +50,10 @@ from .models import Pedido
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
     list_display    = ['numero_pedido', 'cliente', 'estado', 'total_pagado', 'creado']
-    list_filter     = ['estado']
+    list_filter     = ['estado', 'correo_enviado']
     search_fields   = ['numero_pedido', 'cliente__nombre']
     readonly_fields = ['creado', 'items_snapshot']
     ordering        = ['-creado']
-
     actions = ['reenviar_confirmacion']
 
     @admin.action(description='Enviar correo de confirmación (pagados sin correo)')

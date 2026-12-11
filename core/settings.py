@@ -1,4 +1,7 @@
 # core/settings.py
+from celery.schedules import crontab
+from datetime import timedelta   # ← necesario para CELERY_BEAT_SCHEDULE
+
 import environ
 from pathlib import Path
 from datetime import timedelta
@@ -256,6 +259,36 @@ CELERY_TASK_ALWAYS_EAGER         = False
 CELERY_TASK_EAGER_PROPAGATES     = True
 CELERY_TASK_ALWAYS_EAGER = True
 
+# Hora del reporte diario (hora de México), configurable sin tocar código:
+#   Render → Environment → REPORTE_DIARIO_HORA=10:00
+REPORTE_DIARIO_HORA = env('REPORTE_DIARIO_HORA', default='08:00')
+try:
+    _rep_h, _rep_m = (int(x) for x in REPORTE_DIARIO_HORA.split(':'))
+except ValueError:
+    _rep_h, _rep_m = 8, 0
+
+CELERY_BEAT_SCHEDULE = {
+
+    # Verificar stock bajo cada hora
+    'verificar-stock-bajo-cada-hora': {
+        'task':     'ventas.verificar_stock_bajo',
+        'schedule': timedelta(hours=1),
+        'args':     (5,),   # umbral = 5 unidades
+        'options':  {'queue': 'erp_django'},
+    },
+
+    # Reporte de ventas diario (default 8:00 AM hora México)
+    'reporte-ventas-diario-8am': {
+        'task':     'ventas.reporte_ventas_diario',
+        'schedule': crontab(hour=_rep_h, minute=_rep_m),
+        'options':  {'queue': 'erp_django'},
+    },
+
+}
+
+# Necesario para que Beat use la zona horaria de Django (no UTC)
+CELERY_BEAT_TIMEZONE = TIME_ZONE   # 'America/Mexico_City'
+
 # core/settings.py — agregar después de CELERY_TASK_ALWAYS_EAGER:
 
 # ── CELERY BEAT — Tareas programadas ──────────────────────────────────────
@@ -305,3 +338,11 @@ DEFAULT_FROM_EMAIL = env(
 ADMINS = [
     ('Admin ERP', env('ADMIN_EMAIL', default='admin@erp-django.com')),
 ]
+
+# URL pública del sitio para los enlaces de los correos (las tareas
+# Celery no tienen request → no hay build_absolute_uri()).
+# Render define RENDER_EXTERNAL_URL automáticamente en cada servicio.
+SITE_URL = env(
+    'SITE_URL',
+    default=env('RENDER_EXTERNAL_URL', default='http://127.0.0.1:8000')
+).rstrip('/')

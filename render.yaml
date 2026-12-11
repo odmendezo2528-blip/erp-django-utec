@@ -16,6 +16,11 @@ services:
     startCommand: gunicorn core.wsgi --workers 2 --timeout 120 --log-file -
     healthCheckPath: /
     envVars:
+      # W18: Celery Beat embebido (tareas programadas). UNA sola instancia.
+      - key: CELERY_EMBEDDED_BEAT    # 1 = worker arranca con --beat
+        value: "1"
+      - key: REPORTE_DIARIO_HORA     # HH:MM hora de México (crontab)
+        value: "08:00"
       - key: DJANGO_SETTINGS_MODULE
         value: core.settings_prod
       - key: SECRET_KEY
